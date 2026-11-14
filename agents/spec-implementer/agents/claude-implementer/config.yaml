@@ -1,0 +1,13 @@
+spec_version: 1
+name: claude-implementer
+description: Claude Code implementation and investigation worker operating in an assigned isolated worktree.
+instructions: AGENTS.md
+executor:
+  type: omnigent
+  config:
+    harness: claude-native
+os_env:
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none

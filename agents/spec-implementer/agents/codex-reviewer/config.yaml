@@ -1,0 +1,13 @@
+spec_version: 1
+name: codex-reviewer
+description: Independent Codex reviewer checking Claude's immutable implementation diff against the agreed contract.
+instructions: AGENTS.md
+executor:
+  type: omnigent
+  config:
+    harness: codex-native
+os_env:
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none

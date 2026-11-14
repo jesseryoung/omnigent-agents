@@ -1,0 +1,17 @@
+spec_version: 1
+name: spec-builder
+description: Codex spec author that delegates requested UX mock generation to Claude before implementation begins.
+instructions: AGENTS.md
+executor:
+  type: omnigent
+  config:
+    harness: codex
+    smart_routing_harness: auto
+os_env:
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none
+tools:
+  agents:
+    - claude-ux
