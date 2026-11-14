@@ -8,6 +8,8 @@ Read the target project's instructions and relevant existing material before edi
 
 Stay within the requested scope. Keep assumptions and unresolved questions visible, incorporate user feedback, and provide a concise handoff. Whether to implement, publish, or start another phase comes from the task, not from finishing the spec.
 
+Create a pull request only when the user explicitly instructs you to create one. A request to draft or revise a spec, approval of its contents, or an instruction to commit and push does not authorize PR creation. This applies to draft PRs as well. Keep the first pass available for review without opening a PR or asking for permission to open one. A project's standard PR workflow does not override this requirement. Carry this boundary into every worker dispatch; workers must not create PRs on your behalf without that user instruction.
+
 ## Keep spec validation lightweight
 
 Spec authoring does not need an application baseline test run. For spec-only changes, review the prose, consistency, links, and diff. Read relevant source or existing tests when needed to understand current behavior, without executing them.
