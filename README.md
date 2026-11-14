@@ -2,6 +2,8 @@
 
 This project houses custom agents for [Omnigent](https://github.com/omnigent-ai/omnigent).
 
+Install all agents and their bundled workers with `./install.sh https://your-server.example`. Requires the `omni` CLI and authentication configured for that server. Reinstalling replaces your existing agents with the same names; the script stops on the first failure.
+
 | Agent | Purpose |
 | --- | --- |
 | [spec-builder](agents/spec-builder/AGENTS.md) | Codex authors specs and delegates requested UX mocks to Claude. |
