@@ -28,7 +28,7 @@ Use a JSON object with `version: 1` and a `runs` object keyed by the coordinator
 - `revision`, `reviewed_revision`, and `review_verdict`, when available.
 - `validation`: concise results or evidence paths; `blockers`: unresolved issues; `deliverable`: resulting artifact or PR location; `updated_at`: UTC timestamp.
 
-Create a task before dispatch, save returned worker IDs immediately, and update it when results, feedback, blockers, or revisions change. If the implementation changes, clear the prior review verdict until the new revision is reviewed. Mark complete only when the project's completion criteria hold.
+Create a task before dispatch, save returned worker IDs immediately, and update it when results, feedback, blockers, or revisions change. If the implementation changes, clear the prior review verdict until the new revision is reviewed. Mark complete only when the project's completion criteria hold or the user says so; a passing review alone is not completion. Reopen the task when the user amends it.
 
 On resume, read the registry and reconcile non-complete tasks with worker status/history and the actual workspace revision before dispatching again. Recorded phases are checkpoints, not proof of success. If interrupted before a worker ID was saved, inspect existing child sessions for the recorded agent/title before creating a duplicate.
 
@@ -46,7 +46,7 @@ Keep updates small. Preserve other runs and tasks, and replace the file atomical
 
 ## Review and finish
 
-Have Claude perform the project's required validation and report concrete evidence. Give Codex the agreed contract and a stable, accessible implementation revision or diff generated from source control, not a model-written reconstruction. Keep review independent of the implementer's conclusions.
+Have Claude perform the project's required validation and report concrete evidence. When a change alters conventions, run the project's full validation, since tests may enforce the old convention. For user-visible changes, require runtime evidence (a rendered check or equivalent) before review, or an explicit statement that it could not be obtained and why; a diff-only pass does not cover layout. Report an environment limit (missing browser, privileges, or credentials) once, state its effect on verification, and stop working around it unless the user asks. Give Codex the agreed contract and a stable, accessible implementation revision or diff generated from source control, not a model-written reconstruction. Keep review independent of the implementer's conclusions.
 
 The reviewer reports issues and does not fix them. Route required fixes to the same Claude conversation, then repeat relevant validation and review for the changed revision. Keep optional suggestions separate from blockers and avoid expanding scope. If progress requires a user decision or missing access, report the specific dependency.
 
