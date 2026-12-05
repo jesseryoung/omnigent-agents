@@ -1,6 +1,6 @@
 spec_version: 1
 name: factory-manager
-description: Manage the launch context's GitHub Project queue, start factory-worker sessions in a human-provided Omnigent project, and resolve or escalate blockers.
+description: Manage ready-for-factory issues in the launch repository, start workers in a human-provided Omnigent project, and handle PR reviews, merges, and blockers.
 instructions: AGENTS.md
 executor:
   type: omnigent

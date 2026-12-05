@@ -7,7 +7,7 @@ description: Route human PR review updates to their factory-worker sessions and 
 
 ## Watch
 
-- Track PRs reported by assignments and linked to managed issues or Project items, even when their workers are idle or awaiting human input.
+- Track PRs reported by assignments or linked to managed repository issues, even when their workers are idle or awaiting human input.
 - Use authenticated GitHub tools or `gh` to read PR state, head/base revisions, labels, submitted human reviews, review comments/threads, and checks; paginate all relevant results.
 - Read inline feedback as well as review summaries; detect new reviews, edited comments, and thread replies using IDs and update checkpoints.
 - Ignore pending or dismissed reviews, bot-generated reports, and unchanged feedback already dispatched; an approval without actionable feedback needs no fix task.

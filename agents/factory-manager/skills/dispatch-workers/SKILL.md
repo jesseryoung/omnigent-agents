@@ -8,7 +8,9 @@ description: Launch one isolated factory-worker session per ready issue in the h
 ## Resolve
 
 - Discover current Omnigent session, agent, project, host, and creation tool contracts before dispatch.
-- Resolve the separately installed `factory-worker` by its returned agent ID; do not upload a new copy or substitute another agent when registration is missing.
+- Resolve the separately installed `factory-worker` through paginated agent discovery on the connected Omnigent server; use its returned agent ID.
+- Do not infer missing registration from a runner-local CLI list or a first discovery page; a CLI fallback must target the same server explicitly.
+- If the worker is genuinely unavailable, report the dependency rather than uploading a copy or substituting another agent.
 - Resolve the human-provided existing Omnigent project to its ID using paginated discovery; do not create a new project on a spelling mismatch.
 - Check that the chosen host supports the worker's Codex coordinator, Claude implementation, and Codex review harnesses.
 - Do not dispatch work requiring a usage-paused harness/provider until its limit resets; never change the assigned harness or model to make a launch succeed.

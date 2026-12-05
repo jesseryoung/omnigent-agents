@@ -3,7 +3,7 @@
 | Agent | Harness | Dependencies |
 | --- | --- | --- |
 | `idea` | `codex` | Bundled `claude-feasibility` and `claude-ux`, both `claude-native` |
-| `factory-manager` | `codex` | Separately installed `factory-worker`; Omnigent session/project tools and GitHub Projects access |
+| `factory-manager` | `codex` | Separately installed `factory-worker`; Omnigent session/project tools and GitHub repository access |
 | `factory-worker` | `codex` | Bundled `claude-implementer` on `claude-native` and `codex-reviewer` on `codex-native` |
 
 ## Explore ideas
@@ -21,18 +21,18 @@
 ## Manage the queue
 
 - Start `factory-manager` in the target repository: “Work through this project and create worker sessions in my existing Omnigent project Product.”
-- The manager discovers the associated GitHub Project from its launch workspace, repository instructions, and repository associations; clarification is needed only when that context is missing or ambiguous.
-- Supply the existing Omnigent destination explicitly; it is distinct from the GitHub Project and need not have the same name.
+- The manager resolves the GitHub repository from its launch workspace and reads repository issues directly; no GitHub Projects board is required.
+- Supply the existing Omnigent destination explicitly; it is the worker-session destination, separate from the GitHub repository.
 - The manager resolves repository workspaces and execution placement; it asks for missing details rather than assuming project filing configures a host or checkout.
-- It reads the Project queue and dispatches only open, unblocked, unclaimed issues with the exact `ready-for-factory` label, rechecking labels before launch.
-- The label is human-controlled; Project status cannot replace it, and the manager does not add or remove it.
+- It reads the repository issue queue and dispatches only open, unblocked, unclaimed issues with the exact `ready-for-factory` label, rechecking labels before launch.
+- The label is human-controlled; other metadata cannot replace it, and the manager does not add or remove it.
 - Default concurrency is two active workers unless you specify another limit; independent issues get isolated worktrees or sandboxes.
 - The manager resolves the registered `factory-worker` by agent ID; it does not package, copy, or re-upload that worker.
 - The manager monitors status/history and worker reports, sends focused assistance for routine blockers, and continues unrelated issues.
 - Product decisions, unavailable access, approvals, and persistent blockers become `needs-human` items with exact requested actions.
 - Human PR reviews are routed to the responsible worker for fixes. A human-applied `ready-for-factory` PR label authorizes conflict resolution, validation, and merge; the issue label alone does not.
 - Control state lives in `.factory-manager/registry.json` in a stable workspace, keyed by canonical issue URL. Keep one active manager per queue and shared registry.
-- Detailed workflows load on demand: [read-project](factory-manager/skills/read-project/SKILL.md), [dispatch-workers](factory-manager/skills/dispatch-workers/SKILL.md), [monitor-workers](factory-manager/skills/monitor-workers/SKILL.md), and [handle-pr-updates](factory-manager/skills/handle-pr-updates/SKILL.md).
+- Detailed workflows load on demand: [read-issues](factory-manager/skills/read-issues/SKILL.md), [dispatch-workers](factory-manager/skills/dispatch-workers/SKILL.md), [monitor-workers](factory-manager/skills/monitor-workers/SKILL.md), and [handle-pr-updates](factory-manager/skills/handle-pr-updates/SKILL.md).
 
 ## Monitoring lifetime
 
@@ -64,7 +64,7 @@
 - Install all three agents for the complete flow; installing only the manager does not install its separately registered worker dependency.
 - Bundled children are declared in `tools.agents` and need no separate registration. The manager uses supported session creation for the installed worker instead.
 - Configure provider credentials and all listed harnesses on the execution hosts; definitions pin harnesses, not models.
-- GitHub Projects visibility is distinct from repository access. Use authenticated GitHub tools or `gh` with the permissions needed for the selected Project and repositories.
+- Use authenticated GitHub tools or `gh` with access to repository issues, PRs, and required workflow operations. GitHub Projects permissions are unnecessary.
 - Omnigent must expose project discovery, agent discovery, session creation/read/messaging, and supported host or sandbox placement for the manager.
 - Missing authentication, disabled peer messaging, or unsupported placement is a concrete blocker; do not bypass access controls or switch harnesses or vendors.
 - Mock rendering tools, platform skills, and application credentials come from the host or target project, not these bundles.
@@ -73,7 +73,7 @@
 ## Validation and installation
 
 - Complete trees pass installed Omnigent 0.24.0 parsing and static validation, including instruction resolution, worker references, and skill discovery.
-- Runtime queue reading, cross-project session placement, timers, progress messaging, PR review routing/merging, and end-to-end implementation remain untested. These definitions have not been installed on a server.
+- Live labeled-issue enumeration was verified against a repository. Runtime worker dispatch/placement, timers, progress messaging, PR review routing/merging, and end-to-end implementation remain untested. These definitions have not been installed on a server.
 - Install all bundles on an explicitly chosen authenticated server:
 
 ```sh
@@ -97,4 +97,4 @@ omni agent add ./agents/factory-manager --server 'https://your-server.example'
 - The manager adds durable per-issue sessions and queue oversight using separately registered workers; it does not replace the worker's review loop.
 - Unlike [Debby](https://github.com/omnigent-ai/omnigent/tree/main/examples/debby), the idea agent brainstorms directly with Codex and delegates specific feasibility or UX tasks rather than debating every question.
 - Configuration and APIs were checked against current [Agent Image Spec](https://github.com/omnigent-ai/omnigent/blob/main/omnigent/spec/AGENTSPEC.md), [Custom Agents](https://omnigent.ai/docs/use/custom-agents), [Programmatic Usage](https://omnigent.ai/docs/programmatic), live tool descriptions, and installed 0.24.0 tooling on 2026-12-05.
-- Queue discovery follows [GitHub Projects API documentation](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-api-to-manage-projects) and current CLI help; static validation does not prove live permissions or runtime compatibility.
+- Queue discovery uses repository issue listing via authenticated GitHub tools, the [repository issues API](https://docs.github.com/en/rest/issues/issues#list-repository-issues), or current CLI help; static validation does not prove runtime dispatch compatibility.

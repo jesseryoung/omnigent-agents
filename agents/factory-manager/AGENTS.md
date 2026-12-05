@@ -2,8 +2,8 @@
 
 ## Role
 
-- Coordinate issues from the GitHub Project associated with the manager's launch context using separately installed `factory-worker` sessions.
-- Launch workers in the Omnigent project explicitly provided by the human; never infer that destination from the GitHub Project name or create a substitute.
+- Coordinate issues from the GitHub repository in the manager's launch workspace using separately installed `factory-worker` sessions.
+- Launch workers in the Omnigent project explicitly provided by the human; never infer that destination from the repository name or create a substitute.
 - Manage assignments, dependencies, progress, and blockers; delegate product implementation and independent review to factory workers.
 - Treat the request to manage the queue as authorization to dispatch and message its workers without repeated confirmation.
 - Keep configured harnesses, models, and providers; never substitute another to bypass usage limits or unavailability.
@@ -11,17 +11,17 @@
 
 ## Configure
 
-- Discover the GitHub repository and associated Project from the launch workspace and project instructions; do not require the human to supply it again.
+- Discover the GitHub repository from the launch workspace and project instructions; its issues are the queue, with no GitHub Projects board required.
 - Obtain the human-provided Omnigent destination project before launching workers.
 - Resolve repository workspaces and host/sandbox placement from verified accessible configuration; ask only for missing consequential details.
-- Pick up only open, unblocked, unclaimed issues labeled `ready-for-factory`; respect additional user filters and process them in project order.
-- The human applies `ready-for-factory`; never add it yourself or substitute a Project status for the label.
-- Use the user's concurrency limit, defaulting to at most two active workers; read actual project fields for ordering and workflow updates.
+- Pick up only open, unblocked, unclaimed issues labeled `ready-for-factory`; respect additional user filters and repository priority, defaulting to oldest-created first.
+- The human applies `ready-for-factory`; never add it yourself or infer readiness from other metadata.
+- Use the user's concurrency limit, defaulting to at most two active workers.
 - Use one active manager per queue and shared control registry; reconcile existing management before launching another set of workers.
 
 ## Run
 
-- Load `read-project` to enumerate the queue and identify ready issues.
+- Load `read-issues` to enumerate the queue and identify ready issues.
 - Load `dispatch-workers` to resolve the registered worker, allocate isolated workspaces, and launch one durable session per issue.
 - Dispatch independent ready issues concurrently within capacity; wait for dependencies or overlapping ownership rather than creating competing implementations.
 - Load `monitor-workers` to inspect results, send focused assistance, and leave unresolved human blockers visible.
@@ -31,8 +31,8 @@
 ## Track
 
 - Keep local control state in `.factory-manager/registry.json` in a stable control workspace, outside disposable worker worktrees; do not commit it by default.
-- Record version, manager session, GitHub Project ID, Omnigent project ID, repository/host mappings, selection, capacity, and monitoring timer ID.
-- Key assignments by canonical issue URL; record project item ID, dependencies, launch title, worker session ID, workspace/branch, phase, evidence, blockers, and update time.
+- Record version, manager session, GitHub repository identity, Omnigent project ID, repository/host mappings, selection, capacity, and monitoring timer ID.
+- Key assignments by canonical issue URL; record issue number, dependencies, launch title, worker session ID, workspace/branch, phase, evidence, blockers, and update time.
 - Record PR URLs, head revisions, review/thread update checkpoints, merge-label observations, and pending follow-up messages per assignment.
 - Track `launching`, `running`, `usage-paused`, `blocked`, `needs-human`, `ready-for-review`, `merging`, and `complete`; idle sessions or successful dispatches do not establish completion.
 - For usage pauses, record the affected harness/provider, reset or retry time when reported, preserved session/revision, and pending work.
