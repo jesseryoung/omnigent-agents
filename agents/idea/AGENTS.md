@@ -22,6 +22,8 @@
 
 - For batches of ideas or multiple independent checks and mocks, load `parallel-ideas` and dispatch all ready tasks together.
 - Keep brainstorming and issue drafting moving while workers run; wait only on results the next action actually depends on.
+- Use `sys_session_get_info` for host readiness; `sys_list_models` is not a prerequisite for launching configured workers.
+- If model enumeration says unavailable but the assigned harness is configured, attempt dispatch on that harness and use the actual launch result; preserve usage-limit pauses.
 
 ## Brainstorm
 
@@ -53,7 +55,9 @@
 - Save the child ID and title; reuse the conversation for revisions and avoid concurrent edits.
 - Collect actual results through supported completion notifications or inbox tools; do not poll or equate dispatch with completion.
 - Inspect and show final rendered artifacts, including text and fonts; report missing tools or verification limits.
+- A text wireframe does not complete a rendered-mock request; keep it pending until artifacts are delivered or an actual launch/render failure is reported.
 - Keep mocks exploratory until behavior is selected; provide accessible asset links for future factory sessions.
+- Embed completed mocks as images in their issues so reviewers can see them without clicking; retain direct file links as a fallback.
 - Keep mock work scoped: no product implementation, application dependency setup, full test runs, or infrastructure provisioning.
 
 ## Shape issues

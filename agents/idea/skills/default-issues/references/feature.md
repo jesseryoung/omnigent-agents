@@ -24,7 +24,7 @@
 - Undesired: <Counterexample and why it misses the outcome.>
 
 ## UX references
-![<Screen or state>](https://raw.githubusercontent.com/<owner>/<repo>/<full-commit-sha>/<filename>)
+![<Screen or state>](../blob/<full-commit-sha>/<filename>?raw=true)
 [View mockup file](https://github.com/<owner>/<repo>/blob/<full-commit-sha>/<filename>)
 - <Chosen behavior; distinguish illustrative details.>
 

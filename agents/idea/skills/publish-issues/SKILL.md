@@ -12,6 +12,7 @@ description: Publish or refine selected GitHub issues when requested, following 
 - Do not apply `ready-for-factory`; the human adds it after reviewing issues. Preserve any existing human-applied label when updating an issue.
 - Publish independent ready issues concurrently when tooling supports it; wait for prerequisite URLs before publishing their dependents.
 - Wait only for each issue's required checks and mock links; an unrelated blocked idea does not hold up ready issues.
+- Embed supplied UX mocks inline using image Markdown, with a commit-pinned direct file link as fallback; verify file existence and rendered issue image markup, including private-repository access.
 - Keep a task-to-issue map and record returned URLs as they arrive to prevent duplicate publication.
 - Publish implementation-ready features with relevant feasibility findings; keep affected proposals in the idea session while consequential uncertainty remains unresolved.
 - Update existing issues for refinements; reconcile uncertain delivery before retrying.
