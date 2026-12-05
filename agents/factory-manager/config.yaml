@@ -1,0 +1,15 @@
+spec_version: 1
+name: factory-manager
+description: Manage the launch context's GitHub Project queue, start factory-worker sessions in a human-provided Omnigent project, and resolve or escalate blockers.
+instructions: AGENTS.md
+executor:
+  type: omnigent
+  config:
+    harness: codex
+    smart_routing_harness: auto
+timers: true
+os_env:
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none

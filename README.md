@@ -1,16 +1,20 @@
 # Omnigent agents
 
-This project houses custom agents for [Omnigent](https://github.com/omnigent-ai/omnigent).
-
-Install all agents and their bundled workers with `./install.sh https://your-server.example`. Requires the `omni` CLI and authentication configured for that server. Reinstalling replaces your existing agents with the same names; the script stops on the first failure.
+Reusable agents for [Omnigent](https://github.com/omnigent-ai/omnigent), from rough ideas to working features.
 
 | Agent | Purpose |
 | --- | --- |
-| [spec-builder](agents/spec-builder/AGENTS.md) | Codex authors specs and delegates requested UX mocks to Claude. |
-| [spec-implementer](agents/spec-implementer/AGENTS.md) | Codex orchestrates like Polly: Claude implementation and independent Codex review, following project rules. |
+| [idea](agents/idea/AGENTS.md) | Brainstorm with Codex, check feasibility and explore UX with Claude, and publish implementation-ready issues. |
+| [factory-manager](agents/factory-manager/AGENTS.md) | Read a GitHub Project queue, launch worker sessions in your chosen Omnigent project, and resolve or escalate blockers. |
+| [factory-worker](agents/factory-worker/AGENTS.md) | Implement one issue through Claude coding, independent Codex review, and project-required validation. |
 
-See [agent roles and usage](agents/REVIEW.md) for orchestration, compatibility checks, and installation instructions. Projects define their own spec and implementation workflows; simplicity is the shared principle.
+- Start `idea` in the target repository; explore features, request mocks, and publish selected issues.
+- Review created issues and add `ready-for-factory` to start implementation. Submit PR reviews for fixes, then add `ready-for-factory` to the PR when you want its worker to resolve conflicts and merge. Agents do not apply this label.
+- Start `factory-manager` in the target repository and provide the existing Omnigent destination project. It discovers the associated GitHub Project and starts isolated worker sessions for ready issues.
+- Start `factory-worker` directly for a single issue or feature request.
+- Publishing ideas does not start the manager; you choose the queue and when management begins.
+- Project instructions define design assets, validation, GitHub workflows, deployment, and completion. See [roles and usage](agents/REVIEW.md).
 
-The repository skill at [.agents/skills/omnigent-agents/SKILL.md](.agents/skills/omnigent-agents/SKILL.md) guides agent creation, updates, validation, and installation. It points to live official specifications, installation documentation, and the Polly and Debby examples rather than storing a snapshot of Omnigent's evolving format.
+Install all three agents and their bundled workers with `./install.sh https://your-server.example`. Requires authenticated `omni` access to that server. The manager depends on a separately registered `factory-worker`; the script installs both. Reinstalling replaces agents with the same names and stops on the first failure.
 
-The [omnigent-server skill](.agents/skills/omnigent-server/SKILL.md) guides interaction with the current server from an Omnigent runner: finding projects, reading session and subagent chats, and starting or continuing sessions when requested. It uses the active session's authenticated tools and discovers their current contracts at runtime.
+The repository [omnigent-agents skill](.agents/skills/omnigent-agents/SKILL.md) guides authoring, validation, and installation using current official documentation.

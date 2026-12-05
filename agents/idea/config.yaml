@@ -1,6 +1,6 @@
 spec_version: 1
-name: spec-implementer
-description: Polly-style Codex orchestrator coordinating Claude implementation and independent Codex review under the target project's rules.
+name: idea
+description: Brainstorm with Codex, delegate feasibility checks and UX mocks to Claude, and turn selected ideas into actionable GitHub issues.
 instructions: AGENTS.md
 executor:
   type: omnigent
@@ -14,5 +14,5 @@ os_env:
     type: none
 tools:
   agents:
-    - claude-implementer
-    - codex-reviewer
+    - claude-ux
+    - claude-feasibility

@@ -1,27 +1,99 @@
 # Agent roles and usage
 
-These agents provide harness orchestration. The target project and current user request define how specs are written and how implementation is delivered. Simplicity is the shared guiding principle.
-
-| Parent | Harness | Bundled workers |
+| Agent | Harness | Dependencies |
 | --- | --- | --- |
-| `spec-builder` | `codex` | `claude-ux` on `claude-native` for requested UX mocks |
-| `spec-implementer` | `codex` | `claude-implementer` on `claude-native`, `codex-reviewer` on `codex-native` |
+| `idea` | `codex` | Bundled `claude-feasibility` and `claude-ux`, both `claude-native` |
+| `factory-manager` | `codex` | Separately installed `factory-worker`; Omnigent session/project tools and GitHub Projects access |
+| `factory-worker` | `codex` | Bundled `claude-implementer` on `claude-native` and `codex-reviewer` on `codex-native` |
 
-Codex authors specs and coordinates Claude's requested mock work. The implementer follows Polly's coordination pattern: delegate coding and investigation to Claude, obtain independent review from a separate Codex worker, and route fixes back to Claude. Both bundles declare their children in `tools.agents`; no separate worker registration is needed.
+## Explore ideas
 
-The prompts do not prescribe spec headings, note sections, status tracking, branches, PRs, previews, databases, deployment, cleanup timing, or merge authority. Those rules belong in the target project. Runtime defaults are not model pins.
+- Start `idea` in the target repository: “Help me explore these features and show mobile UX mocks.”
+- Codex discusses product choices, delegates independent feasibility checks and mocks concurrently, and writes issues when asked.
+- Use the [default feature template](idea/skills/default-issues/SKILL.md) only when repository instructions are missing.
+- Use [parallel ideation](idea/skills/parallel-ideas/SKILL.md) for batches and [publication](idea/skills/publish-issues/SKILL.md) when requested.
+- Follow [default mock storage](idea/skills/default-ux-mocks/SKILL.md) only without repository guidance: mock files at the root of a standalone `ux-mockups` branch, with commit-pinned image and file links.
+- Resolve known feasibility questions during ideation; the handoff is implementation-ready feature issues, not investigation tasks.
+- Publishing issues does not start the factory manager.
+- The idea agent leaves `ready-for-factory` off new issues; the human adds it after reviewing them.
+
+## Manage the queue
+
+- Start `factory-manager` in the target repository: “Work through this project and create worker sessions in my existing Omnigent project Product.”
+- The manager discovers the associated GitHub Project from its launch workspace, repository instructions, and repository associations; clarification is needed only when that context is missing or ambiguous.
+- Supply the existing Omnigent destination explicitly; it is distinct from the GitHub Project and need not have the same name.
+- The manager resolves repository workspaces and execution placement; it asks for missing details rather than assuming project filing configures a host or checkout.
+- It reads the Project queue and dispatches only open, unblocked, unclaimed issues with the exact `ready-for-factory` label, rechecking labels before launch.
+- The label is human-controlled; Project status cannot replace it, and the manager does not add or remove it.
+- Default concurrency is two active workers unless you specify another limit; independent issues get isolated worktrees or sandboxes.
+- The manager resolves the registered `factory-worker` by agent ID; it does not package, copy, or re-upload that worker.
+- The manager monitors status/history and worker reports, sends focused assistance for routine blockers, and continues unrelated issues.
+- Product decisions, unavailable access, approvals, and persistent blockers become `needs-human` items with exact requested actions.
+- Human PR reviews are routed to the responsible worker for fixes. A human-applied `ready-for-factory` PR label authorizes conflict resolution, validation, and merge; the issue label alone does not.
+- Control state lives in `.factory-manager/registry.json` in a stable workspace, keyed by canonical issue URL. Keep one active manager per queue and shared registry.
+- Detailed workflows load on demand: [read-project](factory-manager/skills/read-project/SKILL.md), [dispatch-workers](factory-manager/skills/dispatch-workers/SKILL.md), [monitor-workers](factory-manager/skills/monitor-workers/SKILL.md), and [handle-pr-updates](factory-manager/skills/handle-pr-updates/SKILL.md).
+
+## Monitoring lifetime
+
+- Independent Omnigent sessions do not automatically forward replies; the manager checks status/history and workers report meaningful events to its session.
+- Supported notifications or a recorded two-minute one-shot timer wake the manager while assignments run or tracked PRs remain open; each wake checks reviews and PR labels. Actual timer durability depends on the live tool contract.
+- Idle workers and human-blocked/review PRs remain monitored for updates. The manager cancels timers when no eligible work, active workers, or tracked open PRs remain, or the user stops it.
+- If timer or session messaging support is unavailable, it reports the limitation and retains state for a later status check or resume.
+- A recurring queue-watching automation requires a separate request; this definition does not create schedules at installation time.
+
+## Usage limits
+
+- Usage exhaustion pauses affected assignments and new dispatches requiring that provider; preserve sessions, branches, reviews, and merge requests.
+- Resume the same sessions after the reported reset or recovery signal. Use one reset-aware wake rather than repeated retries; unknown reset timing stays pending until recovery or explicit resume.
+- Never substitute another harness, model, provider, or account to bypass limits or unavailability, and never skip independent review.
+- Automatic recovery depends on available runtime wake support; a coordinator that cannot run cannot schedule its own recovery. Runtime/provider recovery or an explicit resume may be needed.
+
+## Implement an issue
+
+- Start `factory-worker` directly with an issue URL, or let the manager create the session.
+- The worker retains the previous factory's Claude implementation and independent Codex review loop, validation rules, and recovery tracking.
+- It handles one assigned issue, using feasibility findings as a starting point and checking new assumptions during implementation.
+- It follows project conventions for PRs, previews, deployment, cleanup, and completion; it does not pick up unrelated backlog items.
+- Manager-launched workers report meaningful progress, blockers, and final evidence to the recorded manager session. Direct sessions report to their user.
+- Worker implementation state remains in `.factory/registry.json`, separate from manager queue state and uncommitted by default.
+- Workers load [pr-follow-up](factory-worker/skills/pr-follow-up/SKILL.md) for review fixes and label-authorized merges, reusing the existing Claude and Codex sessions.
+
+## Runtime prerequisites
+
+- Install all three agents for the complete flow; installing only the manager does not install its separately registered worker dependency.
+- Bundled children are declared in `tools.agents` and need no separate registration. The manager uses supported session creation for the installed worker instead.
+- Configure provider credentials and all listed harnesses on the execution hosts; definitions pin harnesses, not models.
+- GitHub Projects visibility is distinct from repository access. Use authenticated GitHub tools or `gh` with the permissions needed for the selected Project and repositories.
+- Omnigent must expose project discovery, agent discovery, session creation/read/messaging, and supported host or sandbox placement for the manager.
+- Missing authentication, disabled peer messaging, or unsupported placement is a concrete blocker; do not bypass access controls or switch harnesses or vendors.
+- Mock rendering tools, platform skills, and application credentials come from the host or target project, not these bundles.
+- Filesystem/network access uses the runner environment without an added inner OS sandbox; role boundaries are instructions rather than filesystem enforcement.
 
 ## Validation and installation
 
-Both complete agent trees pass the installed Omnigent 0.22.0 parser and validator, including child references and instruction resolution. This is static validation; runtime dispatch has not been tested and the agents have not been installed.
-
-Install on an explicitly selected server with supported authentication configured:
+- Complete trees pass installed Omnigent 0.24.0 parsing and static validation, including instruction resolution, worker references, and skill discovery.
+- Runtime queue reading, cross-project session placement, timers, progress messaging, PR review routing/merging, and end-to-end implementation remain untested. These definitions have not been installed on a server.
+- Install all bundles on an explicitly chosen authenticated server:
 
 ```sh
-omni agent add ./agents/spec-builder --server '<your-server-url>'
-omni agent add ./agents/spec-implementer --server '<your-server-url>'
+./install.sh 'https://your-server.example'
 ```
 
-Start a session in the target project's workspace. Its instructions supply the project workflow. The host needs the parent and child harnesses listed above. The bundles use the runner's filesystem/network environment without adding an inner OS sandbox; role boundaries are instructions, not filesystem enforcement. Re-adding the same name replaces that account's installed definition.
+- Or install individually; install the worker before running the manager:
 
-For current format and installation details, consult the [Agent Image Spec](https://github.com/omnigent-ai/omnigent/blob/main/omnigent/spec/AGENTSPEC.md), [Custom Agents](https://omnigent.ai/docs/use/custom-agents), and [Programmatic Usage](https://omnigent.ai/docs/programmatic).
+```sh
+omni agent add ./agents/idea --server 'https://your-server.example'
+omni agent add ./agents/factory-worker --server 'https://your-server.example'
+omni agent add ./agents/factory-manager --server 'https://your-server.example'
+```
+
+## Migration and design references
+
+- `factory-worker` replaces the previous `factory` definition; `factory-manager` adds queue/session coordination above it.
+- New names do not remove existing `factory`, `spec-builder`, or `spec-implementer` server registrations or migrate active sessions. Reconcile unfinished work before dispatching replacements.
+- Worker state retains `.factory/registry.json`; manager state is new and separate. Older `.spec-implementer/registry.json` state is not automatically migrated.
+- Like [Polly](https://github.com/omnigent-ai/omnigent/tree/main/examples/polly), the worker delegates coding and obtains cross-vendor review. It retains a narrower roster and project-defined lifecycle rules rather than copying Polly's vendor roster, guardrails, permission bypasses, or fixed PR process.
+- The manager adds durable per-issue sessions and queue oversight using separately registered workers; it does not replace the worker's review loop.
+- Unlike [Debby](https://github.com/omnigent-ai/omnigent/tree/main/examples/debby), the idea agent brainstorms directly with Codex and delegates specific feasibility or UX tasks rather than debating every question.
+- Configuration and APIs were checked against current [Agent Image Spec](https://github.com/omnigent-ai/omnigent/blob/main/omnigent/spec/AGENTSPEC.md), [Custom Agents](https://omnigent.ai/docs/use/custom-agents), [Programmatic Usage](https://omnigent.ai/docs/programmatic), live tool descriptions, and installed 0.24.0 tooling on 2026-12-05.
+- Queue discovery follows [GitHub Projects API documentation](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-api-to-manage-projects) and current CLI help; static validation does not prove live permissions or runtime compatibility.

@@ -1,0 +1,13 @@
+spec_version: 1
+name: claude-ux
+description: Claude UX designer generating and revising requested mock images for the idea agent.
+instructions: AGENTS.md
+executor:
+  type: omnigent
+  config:
+    harness: claude-native
+os_env:
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none
