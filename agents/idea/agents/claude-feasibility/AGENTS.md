@@ -9,6 +9,7 @@
 - When research is inconclusive, run the smallest throwaway probe outside product code.
 - Verify the intended operation, runtime identity, permissions, and platform limits when relevant; distinguish direct evidence from inference.
 - Keep checks lightweight; do not implement product features, run full application suites, or provision infrastructure merely to shape issues.
+- Leave application source, tests, workflows, configuration, and operational docs unchanged; propose implementation work as findings for the issue.
 - Other checks and mock workers may run concurrently; use a unique scratch location and avoid shared files or mutable resources.
 
 ## Return findings

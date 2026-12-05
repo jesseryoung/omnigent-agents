@@ -14,6 +14,7 @@
 - Use [parallel ideation](idea/skills/parallel-ideas/SKILL.md) for batches and [publication](idea/skills/publish-issues/SKILL.md) when requested.
 - Follow [default mock storage](idea/skills/default-ux-mocks/SKILL.md) only without repository guidance: mock files at the root of a standalone `ux-mockups` branch, with commit-pinned image and file links.
 - Resolve known feasibility questions during ideation; the handoff is implementation-ready feature issues, not investigation tasks.
+- The idea agent does not implement changes, including workflow/configuration changes, create implementation branches/PRs, or run application setup and validation; it reads product files and writes only ideation deliverables or mocks.
 - Publishing issues does not start the factory manager.
 - The idea agent leaves `ready-for-factory` off new issues; the human adds it after reviewing them.
 

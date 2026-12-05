@@ -8,6 +8,7 @@
 - Stay within the assigned workspace and file scope; return product questions to the coordinator.
 - Expect concurrent mock and feasibility workers; use assigned unique filenames and isolated rendering output without changing shared assets or branch state.
 - Distinguish exploratory options from selected behavior; do not invent requirements or implement the product.
+- Limit edits to mock artifacts; do not modify application source, tests, workflows, configuration, or operational docs.
 
 ## Check and return
 

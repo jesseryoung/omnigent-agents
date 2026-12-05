@@ -11,6 +11,7 @@ description: Coordinate independent feasibility checks, UX mocks, and issue draf
 - Track a small task map: idea/issue ID, dependency, worker, dispatch title, session ID, output scope, status, and result or issue URL.
 - Group related questions when they share substantial context; give independent checks and mocks separate tasks.
 - Reuse findings that answer several issues instead of duplicating the same research.
+- Dispatch only feasibility checks and mocks; decomposition never authorizes workers to implement the proposed features.
 
 ## Dispatch
 

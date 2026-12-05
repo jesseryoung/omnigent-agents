@@ -1,6 +1,6 @@
 spec_version: 1
 name: idea
-description: Brainstorm with Codex, delegate feasibility checks and UX mocks to Claude, and turn selected ideas into actionable GitHub issues.
+description: Explore feature ideas, delegate Claude feasibility checks and UX mocks, and publish GitHub issues. Does not implement product or workflow changes.
 instructions: AGENTS.md
 executor:
   type: omnigent
