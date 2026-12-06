@@ -2,6 +2,7 @@ spec_version: 1
 name: factory-manager
 description: Manage ready-for-factory issues in the launch repository, start workers in a human-provided Omnigent project, and handle PR reviews, merges, and blockers.
 instructions: AGENTS.md
+spawn: true
 executor:
   type: omnigent
   config:
