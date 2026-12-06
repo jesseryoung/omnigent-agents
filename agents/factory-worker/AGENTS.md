@@ -25,6 +25,7 @@
 
 - Use bundled `claude-implementer` on `claude-native` and `codex-reviewer` on `codex-native`.
 - Check harness readiness and use live dispatch contracts; report unavailable workers.
+- Do not gate dispatch on `sys_list_models`; use the configured worker's actual launch result to establish availability.
 - Supply workspace, scope, acceptance criteria, project rules, and expected results.
 - Save worker IDs and titles immediately; reuse sessions for follow-ups and isolate concurrent edits.
 - Collect completion notifications or inbox results without polling; queued work is not finished work.
