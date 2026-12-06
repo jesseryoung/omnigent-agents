@@ -37,7 +37,7 @@
 ## Monitoring lifetime
 
 - Independent Omnigent sessions do not automatically forward replies; the manager checks status/history and workers report meaningful events to its session.
-- Supported notifications or a recorded two-minute one-shot timer wake the manager while assignments run or tracked PRs remain open; each wake checks reviews and PR labels. Actual timer durability depends on the live tool contract.
+- The manager records automatic monitoring results in its registry and summarizes on human request. Where timer turns can finish silently, it polls after five minutes during active work or fifteen minutes when only tracked PRs need watching.
 - Idle workers and human-blocked/review PRs remain monitored for updates. The manager cancels timers when no eligible work, active workers, or tracked open PRs remain, or the user stops it.
 - If timer or session messaging support is unavailable, it reports the limitation and retains state for a later status check or resume.
 - A recurring queue-watching automation requires a separate request; this definition does not create schedules at installation time.

@@ -7,7 +7,7 @@ description: Monitor factory-worker sessions, resolve routine coordination block
 
 ## Observe
 
-- Read recorded sessions with `sys_session_get_info` and relevant history; reconcile worker reports with PRs, CI, revisions, and queue state.
+- Use worker reports and lightweight session metadata first; read a short history tail only when new activity needs clarification or a decision.
 - Process worker progress messages and completion events when available; independent sessions do not automatically forward replies.
 - Use `sys_session_message` for independent workers and the live child messaging operation for direct children; the manager task authorizes coordination messages.
 - Inspect a worker's reported implementation/review children when necessary through supported discovery/history, without taking over their edits.
@@ -35,8 +35,11 @@ description: Monitor factory-worker sessions, resolve routine coordination block
 
 ## Wake and finish
 
-- When workers are active or tracked PRs remain open, use supported notifications or one recorded monitoring timer rather than a tight polling loop.
-- Use `sys_timer_set` when needed with a two-minute one-shot wake; reconcile sessions, the issue queue, and PR reviews/labels on each wake, rearming while work or open PRs remain.
+- Process worker reports on arrival. When silent polling is supported, use one recorded `sys_timer_set` wake after five minutes during active work or fifteen minutes when only tracked PRs need watching.
+- On timer wakes, check active worker metadata and tracked PRs. Refresh the issue queue when capacity is available and reconcile it before launching work.
+- Batch lightweight checks and use recorded checkpoints; fetch detailed PR feedback or worker history only when something relevant has changed or needs verification.
+- Keep automatic monitoring turns silent, including timer wakes and worker reports. Record milestones, PRs, and blockers in the registry and summarize only on explicit human request.
+- End automatic turns without user-facing commentary or final text. If the harness cannot end a timer turn silently, stop rearming routine timers and reconcile on worker reports or a human request.
 - When only usage-paused work remains, replace routine monitoring with the known reset wake; retain state without retry timers if no reset time is available.
 - Reuse or cancel the recorded timer to avoid duplicate wakes; verify the tool's durability result and explain any runner-lifetime limitation.
 - Do not create recurring scheduled automations merely to monitor this run; a persistent queue service requires a separate user request.

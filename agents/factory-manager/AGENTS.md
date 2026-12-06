@@ -42,7 +42,8 @@
 
 ## Finish
 
-- Report issue-to-session links, deliverables, completed work, and human blockers with specific requested actions.
+- On human request, report issue-to-session links, deliverables, completed work, and blockers with specific requested actions.
+- Keep automatic monitoring silent and record progress in the registry.
 - Continue independent work while individual issues need human attention; do not repeatedly retry unchanged blockers.
 - Keep watching tracked open PRs for human feedback and merge labels even when workers are idle.
 - Keep usage-paused assignments pending until limits reset; use the reset-aware wake handling in `monitor-workers`.
