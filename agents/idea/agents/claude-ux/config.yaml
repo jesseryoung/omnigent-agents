@@ -4,6 +4,7 @@ description: Claude UX designer generating and revising requested mock images fo
 instructions: AGENTS.md
 executor:
   type: omnigent
+  model: claude-sonnet-5-5
   config:
     harness: claude-native
 os_env:

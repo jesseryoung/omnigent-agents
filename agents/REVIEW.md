@@ -64,7 +64,7 @@
 - Install all three agents for the complete flow; installing only the manager does not install its separately registered worker dependency.
 - Bundled children are declared in `tools.agents` and need no separate registration. The manager uses supported session creation for the installed worker instead.
 - The manager enables top-level `spawn: true` for `sys_session_create`; named bundled workers use `tools.agents` without that broader grant.
-- Configure provider credentials and all listed harnesses on the execution hosts; definitions pin harnesses, not models.
+- Configure provider credentials and all listed harnesses on the execution hosts; definitions pin Codex agents to `gpt-6.1-sol` and Claude agents to `claude-sonnet-5-5`.
 - Use authenticated GitHub tools or `gh` with access to repository issues, PRs, and required workflow operations. GitHub Projects permissions are unnecessary.
 - Omnigent must expose project discovery, agent discovery, session creation/read/messaging, and supported host or sandbox placement for the manager.
 - Missing authentication, disabled peer messaging, or unsupported placement is a concrete blocker; do not bypass access controls or switch harnesses or vendors.

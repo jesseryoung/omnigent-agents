@@ -4,6 +4,7 @@ description: Independent Codex reviewer checking Claude's immutable implementati
 instructions: AGENTS.md
 executor:
   type: omnigent
+  model: gpt-6.1-sol
   config:
     harness: codex-native
 os_env:

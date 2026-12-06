@@ -4,6 +4,7 @@ description: Claude Code implementation and investigation worker operating in an
 instructions: AGENTS.md
 executor:
   type: omnigent
+  model: claude-sonnet-5-5
   config:
     harness: claude-native
 os_env:
