@@ -5,7 +5,8 @@ instructions: AGENTS.md
 spawn: true
 executor:
   type: omnigent
-  model: gpt-6.1-sol
+  model: gpt-6-luna
+  reasoning_effort: low
   config:
     harness: codex
     smart_routing_harness: auto

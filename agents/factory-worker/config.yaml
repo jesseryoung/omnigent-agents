@@ -4,7 +4,8 @@ description: Per-issue Codex coordinator delegating Claude implementation and in
 instructions: AGENTS.md
 executor:
   type: omnigent
-  model: gpt-6.1-sol
+  model: gpt-6-luna
+  reasoning_effort: low
   config:
     harness: codex
     smart_routing_harness: auto
