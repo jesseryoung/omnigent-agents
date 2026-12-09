@@ -27,6 +27,8 @@
 - Check harness readiness and use live dispatch contracts; report unavailable workers.
 - Do not gate dispatch on `sys_list_models`; use the configured worker's actual launch result to establish availability.
 - Supply workspace, scope, acceptance criteria, project rules, and expected results.
+- Child sessions can take over 30 seconds to start; send a short wake prompt and wait for a response before sending the task.
+- If a child fails to start, retry the wake prompt before reporting a blocker.
 - Save worker IDs and titles immediately; reuse sessions for follow-ups and isolate concurrent edits.
 - Collect completion notifications or inbox results without polling; queued work is not finished work.
 - Resolve unclear reports through child history and focused follow-up before continuing.
@@ -55,6 +57,8 @@
 - Give the reviewer acceptance criteria and a stable source-control revision or diff.
 - Send blockers to the same Claude worker, then validate and review the changes; keep optional improvements and cosmetic nits non-blocking.
 - Confirm the delivered revision matches review and project completion criteria; distinguish ready for human review/merge from complete.
+- Mark the PR ready for review, not draft, when handing it to a human.
+- Work freely within your own branch and PR; only merging needs the human label.
 - Keep issue/PR summaries and evidence current; perform lifecycle actions under project rules and the assigned scope.
 
 ## PR follow-up
@@ -66,8 +70,9 @@
 
 ## Report
 
-- For manager assignments, retain its session and assignment IDs and send meaningful progress, blockers, and final results through supported session messaging.
-- The assignment authorizes manager reports; include issue, phase, revision/PR, validation/review evidence, and any specific help needed.
+- For manager assignments, retain its session and assignment IDs and message the manager only when a PR is ready for review, you are blocked and need help, or the work is merged or finished.
+- Do not send acknowledgements or progress updates; keep working without waiting for a reply.
+- The assignment authorizes manager reports; send a few lines with issue, outcome, PR, and any specific help needed.
 - Attempt routine fixes before escalating; preserve work and resume when prerequisites change.
 - Keep reports concise and local state durable if messaging fails; reconcile uncertain delivery before resending.
 - For direct requests, report results and material limitations to the user.

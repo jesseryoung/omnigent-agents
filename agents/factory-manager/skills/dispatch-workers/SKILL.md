@@ -24,7 +24,7 @@ description: Launch one isolated factory-worker session per ready issue in the h
 - Prefer independent connected-host placement with an explicit host/workspace and unique Git worktree/branch; use managed placement only with verified provider and repository configuration.
 - Do not use shared-directory placement for parallel writers; verify actual returned project, agent, workspace, and runner launch state after creation.
 - Include issue/repository URLs, relevant project rules, acceptance scope, dependencies, known findings, base revision, ownership, and expected validation/review.
-- Include manager session ID and assignment ID; explicitly authorize worker progress/blocker reports and follow-up messages with the manager.
+- Include manager session ID and assignment ID; authorize reports only for a PR ready for review, a blocker needing help, or completion.
 - Tell the worker to retain its PR/session mapping for human review follow-ups and to load `pr-follow-up` when those arrive.
 - Request one-issue implementation, a PR or deliverable under project rules, and a concise final report; do not authorize unrelated backlog work or broader lifecycle actions.
 - Launch independent ready assignments concurrently within the configured capacity; save each returned session ID promptly.

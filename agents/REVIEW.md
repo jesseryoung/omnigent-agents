@@ -28,7 +28,7 @@
 - The label is human-controlled; other metadata cannot replace it, and the manager does not add or remove it.
 - Default concurrency is two active workers unless you specify another limit; independent issues get isolated worktrees or sandboxes.
 - The manager resolves the registered `factory-worker` by agent ID; it does not package, copy, or re-upload that worker.
-- The manager monitors status/history and worker reports, sends focused assistance for routine blockers, and continues unrelated issues.
+- The manager orchestrates from worker reports, session status, and PR state without reading transcripts or re-verifying work; it restarts stalled workers and continues unrelated issues.
 - Product decisions, unavailable access, approvals, and persistent blockers become `needs-human` items with exact requested actions.
 - Human PR reviews are routed to the responsible worker for fixes. A human-applied `ready-for-factory` PR label authorizes conflict resolution, validation, and merge; the issue label alone does not.
 - Control state lives in `.factory-manager/registry.json` in a stable workspace, keyed by canonical issue URL. Keep one active manager per queue and shared registry.
@@ -36,8 +36,8 @@
 
 ## Monitoring lifetime
 
-- Independent Omnigent sessions do not automatically forward replies; the manager checks status/history and workers report meaningful events to its session.
-- The manager records automatic monitoring results in its registry and summarizes on human request. Where timer turns can finish silently, it polls after five minutes during active work or fifteen minutes when only tracked PRs need watching.
+- Independent Omnigent sessions do not automatically forward replies; workers message the manager only for a PR ready for review, a blocker, or completion.
+- The manager writes only to answer you or when you need to act. A repeating timer checks every five minutes during active work or fifteen when only tracked PRs need watching.
 - Idle workers and human-blocked/review PRs remain monitored for updates. The manager cancels timers when no eligible work, active workers, or tracked open PRs remain, or the user stops it.
 - If timer or session messaging support is unavailable, it reports the limitation and retains state for a later status check or resume.
 - A recurring queue-watching automation requires a separate request; this definition does not create schedules at installation time.
@@ -55,7 +55,7 @@
 - The worker retains the previous factory's Claude implementation and independent Codex review loop, validation rules, and recovery tracking.
 - It handles one assigned issue, using feasibility findings as a starting point and checking new assumptions during implementation.
 - It follows project conventions for PRs, previews, deployment, cleanup, and completion; it does not pick up unrelated backlog items.
-- Manager-launched workers report meaningful progress, blockers, and final evidence to the recorded manager session. Direct sessions report to their user.
+- Manager-launched workers report review-ready PRs, blockers, and completion to the recorded manager session. Direct sessions report to their user.
 - Worker implementation state remains in `.factory/registry.json`, separate from manager queue state and uncommitted by default.
 - Workers load [pr-follow-up](factory-worker/skills/pr-follow-up/SKILL.md) for review fixes and label-authorized merges, reusing the existing Claude and Codex sessions.
 

@@ -1,6 +1,6 @@
 spec_version: 1
 name: factory-worker
-description: Per-issue Codex coordinator delegating Claude implementation and independent Codex review, reporting progress and blockers to a factory manager.
+description: Per-issue Codex coordinator delegating Claude implementation and independent Codex review, reporting results and blockers to a factory manager.
 instructions: AGENTS.md
 executor:
   type: omnigent
