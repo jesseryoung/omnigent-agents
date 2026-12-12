@@ -17,8 +17,8 @@ description: Coordinate independent feasibility checks, UX mocks, and issue draf
 
 - Dispatch all independent ready tasks in the same turn; do not wait for one worker before starting another ready task.
 - Run multiple `claude-feasibility` and `claude-ux` sessions as needed; one worker definition is not a single-session limit.
-- Do not gate dispatch on `sys_list_models`; use host harness readiness and the actual configured-worker launch result to establish availability.
-- Use distinct task titles for independent sessions and retain returned IDs; reuse a session only for that task's follow-ups.
+- Choose each worker's model and effort per task under the idea agent's model rules; use host harness readiness and the actual launch result, not model listing, to establish availability.
+- Use distinct task-specific titles such as `feasibility: <question>` or `mock: <idea>` for independent sessions and retain returned IDs; reuse a session only for that task's follow-ups.
 - Follow live worker creation and messaging contracts; issue concurrent tool calls or await them together when supported rather than serially awaiting each result.
 - Supply each worker its task ID, necessary shared context, exact scope, unique scratch/output paths, and expected evidence.
 - Start mocks alongside feasibility checks when independent; defer only mocks whose design depends on an unresolved finding.

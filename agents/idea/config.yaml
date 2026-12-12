@@ -4,8 +4,6 @@ description: Explore feature ideas, delegate Claude feasibility checks and UX mo
 instructions: AGENTS.md
 executor:
   type: omnigent
-  model: gpt-6.1-terra
-  reasoning_effort: medium
   config:
     harness: codex
     smart_routing_harness: auto

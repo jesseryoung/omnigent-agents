@@ -1,10 +1,9 @@
 spec_version: 1
 name: codex-reviewer
-description: Independent Codex reviewer checking Claude's immutable implementation diff against the agreed contract.
+description: Independent Codex reviewer checking that Claude's implementation diff does what was asked and nothing more, in simple, readable code.
 instructions: AGENTS.md
 executor:
   type: omnigent
-  model: gpt-6.1-sol
   config:
     harness: codex-native
 os_env:

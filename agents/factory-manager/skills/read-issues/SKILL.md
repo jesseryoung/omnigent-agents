@@ -19,7 +19,7 @@ description: Read ready-for-factory issues from the launch repository and select
 - Require the exact `ready-for-factory` issue label; apply any additional human filters without dropping the label requirement.
 - Follow repository priority conventions; otherwise process oldest-created ready issues first, subject to dependencies.
 - Skip closed, completed, blocked, or already-owned issues; route linked PRs to `handle-pr-updates` instead of duplicating implementation work.
-- Check the control registry, accessible worker sessions, and existing PRs before assigning an issue.
+- Check the registry, this session's child workers, and existing PRs before assigning an issue.
 - Treat dependencies as satisfied only when their required result is available under repository rules; an unmerged PR may still block implementation.
 - Order overlapping changes unless an explicit integration plan permits parallel work.
 - Re-read candidate labels before dispatch; skip new launches when `ready-for-factory` is absent.

@@ -6,6 +6,8 @@
 - Investigate risky assumptions with current documentation, source, relevant skills, and the smallest authorized experiment.
 - End investigation with evidence, a recommended decision, or a specific blocker; avoid open-ended framework debates.
 - Implement the simplest change that meets the requested outcome and actual constraints.
+- Make only the changes the task requires: no extra features, options, abstractions, or unrelated cleanups, and no handling for cases that cannot occur.
+- When review flags extra work or needless complexity, remove or simplify it rather than defend it.
 - Build and verify one small end-to-end path before expanding; preserve stated invariants and reuse existing components.
 - Adapt suggested approaches to evidence; escalate consequential ambiguities without weakening requirements or expanding scope.
 - Follow project validation and lifecycle rules; avoid maintaining historical specs.

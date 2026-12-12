@@ -4,7 +4,6 @@ description: Claude feasibility worker checking consequential technical assumpti
 instructions: AGENTS.md
 executor:
   type: omnigent
-  model: claude-sonnet-5-5
   config:
     harness: claude-native
 os_env:

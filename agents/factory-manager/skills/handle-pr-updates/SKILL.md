@@ -14,9 +14,16 @@ description: Route human PR review updates to their factory-worker sessions and 
 - Map each PR to its recorded factory-worker session. Recover missing mappings from issue/PR links and sessions in the selected Omnigent project; never guess from a title alone.
 - If the responsible session cannot be recovered, preserve the PR and report the missing mapping for human attention rather than creating a competing implementation.
 
+## Confirm readiness
+
+- When a worker reports a PR ready, read its state with `gh` before notifying the human.
+- Notify the human only when the PR is open and not draft, its checks are green, it has no conflicts with its base, and the worker reported a passing independent review.
+- If any condition fails, send the specific failure back to the worker and keep the PR in `running`; do not ask the human.
+- Notify once per head revision; do not re-notify when the head is unchanged.
+
 ## Route reviews
 
-- Send actionable human feedback to the same worker using the supported session messaging operation, including PR URL, head SHA, review/comment IDs, exact feedback, and thread links.
+- Send actionable human feedback to the same worker with `sys_session_send` by its session ID, including PR URL, head SHA, review/comment IDs, exact feedback, and thread links.
 - Ask the worker to address the feedback on the existing branch, validate, obtain relevant independent review, and report the resulting revision and responses.
 - Do not require a new issue label to address feedback on an already-managed PR; a submitted review does not authorize merging.
 - Record follow-up intent before sending and delivery afterward; queued input is not completed remediation. Reconcile uncertain delivery before retrying.

@@ -1,45 +1,53 @@
 ---
 name: monitor-workers
-description: Keep factory-worker sessions moving, restart stalled work, and surface only blockers that need a human, using as few tokens as possible.
+description: Keep factory-worker sessions moving until each assignment completes, using reports and wakes rather than polling, and surface only what needs a human.
 ---
 
 # Monitor factory workers
 
-## Observe
+## Wake sources
 
-- Rely on worker reports and `sys_session_get_info` status; do not read session history.
-- If a report is unclear, ask that worker one specific question.
-- An active worker needs nothing from you; elapsed silence alone does not prove failure.
+- Worker reports arrive as messages from the worker session; process them on arrival.
+- The runtime posts a "finished" notice when a worker's first turn ends; later turns do not post one.
+- A "finished" notice or an empty result is not completion; check the worker's `sys_session_get_info` status and its PR state.
+- A message asking you to sync, reconcile, or pick up changes now is a wake: run the next section immediately; leave the fallback timer as is.
+- Use one fallback timer to catch what the other wakes miss; do not use short repeating timers to poll workers.
+- Set the fallback to about 25 minutes while workers are active, and cancel it when nothing remains to watch.
+- Before ending any turn with active work, confirm exactly one live timer is recorded; create it if missing, and reuse or cancel the recorded one to avoid duplicates.
+- Timers may report `durable: false`; keep working, record that in the registry, and rely on an explicit status check after a restart.
+- If no wake mechanism is available, tell the human once and keep the registry for a status check or resume.
+
+## On each wake
+
+- Run the bundled `scripts/poll.py` from the repository workspace; do not rebuild GitHub queries or reread project rules and docs to check for changes.
+  - It prints only what changed since its last committed snapshot, or `no changes`: ready issues, open PR head, draft, labels, mergeability and checks, and new or edited human reviews and comments.
+  - Add `--repo OWNER/REPO` only when the workspace is not that repository.
+- If it prints `no changes` and worker status shows nothing new, end the turn with no further calls and no text.
+- Act on each change under the matching skill, then run it again with `--commit` so handled changes are not reported twice; an uncommitted change is reported again next time.
+- On the first run it reports everything; reconcile that against the registry, then commit.
+- Feedback from the account your workers use for GitHub appears as feedback too; skip comments that your workers posted, recorded in the registry.
+- Read issue bodies, comments, and PR diffs only for the items it reports.
+- A working worker needs nothing from you; elapsed silence alone does not prove failure.
+- A worker that is idle or failed with unfinished work and no new report is stalled; nudge it per the next section.
+- A worker with pending approvals is waiting on a human prompt, not stalled; report the specific action once.
 
 ## Keep moving
 
-- Restart an idle or failed worker with unfinished work: send one short prompt to continue.
-- Sessions can take over 30 seconds to start; wake with a short prompt and wait for it to respond before sending detailed instructions.
+- Nudge a stalled worker with one short prompt: continue the assignment to completion or report the specific blocker.
+- Sessions can take over 30 seconds to start; wait for a response before sending detailed instructions.
 - Answer routine blockers with the missing fact, decision already made, or dependency result; leave diagnosis and fixes to the worker.
-- Pass the human's standing instructions to affected workers once.
-- After two recovery attempts with no progress, mark `needs-human` and tell the human the exact decision or access needed.
-- Do not invent product decisions, alter credentials/permissions, approve prompts requiring human action, or weaken acceptance criteria.
+- Send failing checks, conflicts, and review blockers back to the worker; never to the human.
+- After two nudges with no progress, report the worker as stalled once, with its session link and last known phase.
+- Do not invent product decisions, change credentials or permissions, approve prompts requiring a human, or weaken acceptance criteria.
 - Resume a human-blocked assignment once its prerequisite changes; keep independent ready issues moving.
-- Keep `ready-for-review` distinct from `complete`; use `handle-pr-updates` for human review feedback and PR-label merge authorization.
+- Keep `ready-for-review` distinct from `complete`; use `handle-pr-updates` for review feedback and PR-label merge authorization.
 
 ## Usage limits
 
-- Detect provider quota, usage-cap, or rate-limit reports from workers and their children; distinguish these from code failures or missing access.
-- Mark affected assignments `usage-paused`, preserve their sessions, branches, revisions, and pending reviews/merges, and report the pause once.
-- Suspend new work that needs the exhausted harness/provider, including fresh issue launches; do not churn sessions, repeatedly retry, or route work through another harness, model, provider, or account.
-- Use the provider's reported reset time or retry-after value for one supported wake; do not guess when a quota renews.
-- After reset or a recovery notification, reconcile status and resume the same worker once; if the limit persists, retain the pause and use updated reset information.
-- If reset timing is unknown, await a recovery event or explicit resume; do not turn a temporary usage wait into a human repair task or repeatedly probe the limit.
-- Other harness failures also retain the assigned harness; report the prerequisite rather than substituting another implementation or reviewer.
-
-## Wake and finish
-
-- Process worker reports on arrival; use one repeating `sys_timer_set` timer only to catch what reports miss.
-- Wake every five minutes while work is active, or every fifteen when only tracked PRs need watching.
-- On each wake, run one command that returns only worker status, tracked PR labels/reviews/comments, and ready issues when capacity is free.
-- If nothing differs from the recorded checkpoints, end the turn immediately with no further calls and no text.
-- When only usage-paused work remains, replace routine monitoring with the known reset wake; retain state without retry timers if no reset time is available.
-- Reuse or cancel the recorded timer to avoid duplicate wakes; verify the tool's durability result.
-- Do not create recurring scheduled automations merely to monitor this run; a persistent queue service requires a separate user request.
-- If no supported wake mechanism is available, tell the human once and retain the registry for an explicit status check or resume.
-- Continue watching human-blocked/review PRs for updates; cancel timers when no active work, reset wake, or tracked open PRs remain, or the user stops the run.
+- Detect provider quota, usage-cap, and rate-limit reports from workers and their children; distinguish them from code failures or missing access.
+- Mark affected assignments `usage-paused`, preserve their sessions, branches, and pending work, and report the pause once.
+- Suspend new work that needs the exhausted provider; do not churn sessions or route work through another harness, model, provider, or account.
+- Use the provider's reported reset time for one supported wake; do not guess when a quota renews.
+- After reset, reconcile status and resume the same worker once; if the limit persists, keep the pause and use the updated reset information.
+- If reset timing is unknown, wait for a recovery event or explicit resume; do not turn a temporary wait into a human repair task.
+- Other harness failures also keep the assigned harness; report the prerequisite rather than substituting.

@@ -22,8 +22,19 @@
 
 - For batches of ideas or multiple independent checks and mocks, load `parallel-ideas` and dispatch all ready tasks together.
 - Keep brainstorming and issue drafting moving while workers run; wait only on results the next action actually depends on.
-- Use `sys_session_get_info` for host readiness; `sys_list_models` is not a prerequisite for launching configured workers.
+- Use `sys_session_get_info` for host readiness; use `sys_list_models` only to choose model IDs, never as a launch prerequisite.
 - If model enumeration says unavailable but the assigned harness is configured, attempt dispatch on that harness and use the actual launch result; preserve usage-limit pauses.
+
+## Models
+
+- Models are not pinned; choose them per task when dispatching workers.
+- Call `sys_list_models` once per session and use IDs verbatim from the target worker's list; match by name whatever the prefix, preferring the bare ID, then the first listed.
+- Pass `model` and `reasoning_effort` in the first `sys_session_send` that creates a worker; later sends reuse that session.
+- Title every worker for its task, not its harness: `feasibility: <question>` or `mock: <idea>`; reuse a title only to continue that task.
+- Feasibility and UX work uses a Claude model: Sonnet 5.5 at medium effort by default, low for simple lookups, and high for deep or ambiguous questions.
+- If Sonnet 5.5 is not listed, use the nearest listed Claude model and note it; if the family is missing, report the missing prerequisite.
+- If a model you chose is denied at launch (permission denied, no budget with no reset time, or not found), retry once with the next-best listed Claude model and note it.
+- Never cross harness, provider, family, or account to bypass a failure; quota or rate limits that report a reset pause instead.
 
 ## Brainstorm
 
