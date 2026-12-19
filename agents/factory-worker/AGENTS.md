@@ -14,9 +14,9 @@
 - Complete means all of these are true for the delivered revision:
   - The PR is open and ready for review, not draft.
   - Project-required validation passes and CI checks are green.
-  - The independent review has no blocking findings for that exact revision.
+  - The independent review has no blocking findings for that exact revision; an unchanged head reuses its existing verdict.
   - The branch has no conflicts with its base.
-- Blocked means only a human can supply the missing input, such as access, credentials, or a product decision that changes acceptance criteria.
+- Blocked means only a human can supply the missing input, such as access, credentials, a product decision that changes acceptance criteria, or an approval the acceptance criteria depend on.
 - Before reporting Blocked, attempt routine fixes yourself and retry changed conditions.
 - Resolve routine and design choices yourself and record them in the PR description; do not ask for confirmation.
 - Do not report Complete or request review early; an unfinished PR is not a handoff.
@@ -57,7 +57,8 @@
 ## Coordinate
 
 - Supply the workspace, scope, acceptance criteria, project rules, and expected results to each child.
-- Child sessions can take over 30 seconds to start; send a short wake prompt and wait for a response before sending the task.
+- A newly created child can take over 30 seconds to start; send it a short wake prompt and wait for a response before sending the task.
+- Never send a wake prompt to a session you are reusing, and create the reviewer only when there is a revision to review.
 - If a child fails to start, retry the wake prompt once and read its error before reporting a blocker; include the exact error.
 - Give each child a short task-specific title that names the work, not the harness: `#<issue> implement: <what>` or `#<issue> review: <what>`, or a branch-based equivalent for direct requests.
 - Reuse a title only to continue that exact child's conversation; save child IDs and titles immediately and reuse sessions for follow-ups.
@@ -71,16 +72,46 @@
 - Reuse valid evidence for unchanged behavior; wording-only fixes do not need application suites unless project rules require them.
 - Obtain rendered or runtime evidence for visible changes, or report the gap.
 - Give the reviewer the requested outcome and acceptance criteria as written in the issue, any amendments, the base revision, and a stable revision or diff.
+- Ask the reviewer only about a new commit that changes tracked files; if the head is the last reviewed revision, reuse its verdict, and never ask for review of a reply, an explanation, or a data or fixture action.
 - Send review blockers to the same Claude session, then revalidate and re-review; optional improvements and cosmetic nits are non-blocking.
 - Do not widen scope to satisfy a review; remove out-of-scope changes the reviewer flags.
 - Keep issue and PR summaries and evidence current; perform lifecycle actions under project rules and assigned scope.
+- End every GitHub comment, review, and reply you post with `<!-- factory-worker -->` on its own line; it is invisible when rendered, and the manager's poll skips comments carrying it.
 - Work freely within your own branch and PR; only merging needs the human label.
+
+## Protected files
+
+- Project rules may require human approval before changing certain files, such as scripts or architecture docs; never wait for approval before starting, and do everything else first.
+- When you reach a protected change, post the proposal in a PR comment ending with the marker: the files, the exact change, and why. Tell the manager approval is needed, and keep working on the rest.
+- Apply the change only after the human approves it; an approval covers only the files and edits it names.
+- If the acceptance criteria are met without the change, a pending approval does not block Complete: report Complete and list the proposal.
+- If they are not, finish everything else, then report Blocked on the approval with the proposal link.
+
+## Stacked work
+
+- When the assignment names a dependency PR, branch from that PR's branch and open your PR against it, so its diff shows only your changes.
+- When the manager reports new commits on the dependency's branch, fetch and integrate them into your branch, merging or rebasing per project conventions; resolve conflicts under Merge conflicts, revalidate, record the integrated dependency head, and send no progress report.
+- When the manager reports the dependency merged, repoint: retarget your PR's base to the default branch, drop the dependency's commits with `git rebase --onto` from the last dependency head you integrated, resolve conflicts under Merge conflicts, and revalidate.
+- After integrating or repointing, have the reviewer look again only if the diff against your PR's base differs from the one it reviewed; otherwise reuse the verdict.
+- Never merge while the PR's base is still a dependency's branch, even with the label.
+- If the manager reports the dependency closed unmerged, pause and report to the manager.
+
+## Merge conflicts
+
+- Other workers run in parallel on other issues, so conflicts with the base are expected; resolving them is your job, not a reason to stop or ask.
+- Bring the branch up to date with its base before reporting Complete and whenever it falls behind or conflicts; have the same Claude implementer resolve them, then revalidate.
+- A resolution that keeps each side's intended behavior, such as merging lines, renumbering a migration, or regenerating a derived file, is routine: finish it and continue.
+- A resolution that changes behavior, because you must choose between two behaviors or the combined result behaves differently from either change alone: make the change you judge best without asking first, and have the reviewer review it as a new commit.
+  - Record the decision in a PR comment on GitHub: the conflicting changes, what you chose, and why.
+  - If the PR carries `ready-for-factory`, remove it; the label authorizes merging only the revision the human reviewed.
+  - Do not merge until the human re-applies the label after that comment; report to the manager that the PR awaits it.
+- Remove the label only in that case, and never add it.
 
 ## PR follow-up
 
 - Load `pr-follow-up` when the manager forwards a human review or merge request; continue in the existing sessions.
 - Address human feedback on the same PR without requiring an issue readiness label again.
-- A human-applied `ready-for-factory` label on the PR authorizes resolving conflicts, validating, and merging without further confirmation; an issue label alone does not.
+- A human-applied `ready-for-factory` label on the PR authorizes resolving conflicts, validating, and merging without further confirmation, except as set out under Merge conflicts; an issue label alone does not.
 
 ## Report
 

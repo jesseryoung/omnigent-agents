@@ -7,7 +7,7 @@ description: Keep factory-worker sessions moving until each assignment completes
 
 ## Wake sources
 
-- Worker reports arrive as messages from the worker session; process them on arrival.
+- Worker reports arrive as messages from the worker session. Each report, and each runtime finished notice for a worker, is a wake: handle it and run the poll in the same turn.
 - The runtime posts a "finished" notice when a worker's first turn ends; later turns do not post one.
 - A "finished" notice or an empty result is not completion; check the worker's `sys_session_get_info` status and its PR state.
 - A message asking you to sync, reconcile, or pick up changes now is a wake: run the next section immediately; leave the fallback timer as is.
@@ -20,12 +20,13 @@ description: Keep factory-worker sessions moving until each assignment completes
 ## On each wake
 
 - Run the bundled `scripts/poll.py` from the repository workspace; do not rebuild GitHub queries or reread project rules and docs to check for changes.
-  - It prints only what changed since its last committed snapshot, or `no changes`: ready issues, open PR head, draft, labels, mergeability and checks, and new or edited human reviews and comments.
+  - It prints only what changed since its last committed snapshot, or `no changes`: ready issues, open PR head, base, draft, labels, mergeability and checks, and new or edited human reviews and comments.
   - Add `--repo OWNER/REPO` only when the workspace is not that repository.
-- If it prints `no changes` and worker status shows nothing new, end the turn with no further calls and no text.
-- Act on each change under the matching skill, then run it again with `--commit` so handled changes are not reported twice; an uncommitted change is reported again next time.
+- If it prints `no changes`, worker status shows nothing new, and there is no report to handle, end the turn with no further calls and no text.
+- Act on each change under the matching skill, then run it again with `--commit`; it records the snapshot that was printed and prints nothing, so a change that arrived since is reported next time.
+- An uncommitted change is reported again on the next run.
 - On the first run it reports everything; reconcile that against the registry, then commit.
-- Feedback from the account your workers use for GitHub appears as feedback too; skip comments that your workers posted, recorded in the registry.
+- Worker comments end with `<!-- factory-worker -->` and are skipped automatically; skip any unmarked comment your registry records as a worker's.
 - Read issue bodies, comments, and PR diffs only for the items it reports.
 - A working worker needs nothing from you; elapsed silence alone does not prove failure.
 - A worker that is idle or failed with unfinished work and no new report is stalled; nudge it per the next section.

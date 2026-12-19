@@ -2,8 +2,10 @@
 """Report GitHub changes the factory manager should act on, and nothing else.
 
 Compares the repository's ready issues, open PRs, and human feedback against
-the last committed snapshot. A run only prints; `--commit` records the snapshot
-so a change the manager has not yet handled is reported again next time.
+the last committed snapshot and prints the differences. Each run saves the
+snapshot it printed; `--commit` records that snapshot as handled without
+fetching again, so a change that arrived after the printout is reported next
+time instead of being lost. Comments carrying the worker marker are skipped.
 """
 import argparse
 import json
@@ -12,6 +14,7 @@ from pathlib import Path
 
 LABEL = "ready-for-factory"
 BODY_LIMIT = 300
+MARKER = "<!-- factory-worker -->"  # workers end every GitHub comment with this
 
 
 def gh(*args: str) -> str:
@@ -54,7 +57,10 @@ def feedback(repo: str, number: int, label: str, is_pr: bool) -> dict[str, dict]
     found: dict[str, dict] = {}
     for kind, path, jq in sources:
         for item in api(path, jq):
-            item["body"] = (item["body"] or "")[:BODY_LIMIT]
+            body = item["body"] or ""
+            if MARKER in body:
+                continue
+            item["body"] = body[:BODY_LIMIT]
             found[f"{kind}:{item['id']}"] = {"on": label, "kind": kind, **item}
     return found
 
@@ -72,7 +78,7 @@ def snapshot(repo: str, previous: dict) -> dict:
     for p in json.loads(
         gh(
             "pr", "list", "--repo", repo, "--state", "open", "--limit", "100", "--json",
-            "number,title,url,headRefOid,isDraft,labels,mergeable,statusCheckRollup",
+            "number,title,url,headRefOid,baseRefName,isDraft,labels,mergeable,statusCheckRollup",
         )
     ):
         old = previous.get("prs", {}).get(str(p["number"]), {})
@@ -85,6 +91,7 @@ def snapshot(repo: str, previous: dict) -> dict:
             "title": p["title"],
             "url": p["url"],
             "head": p["headRefOid"],
+            "base": p["baseRefName"],
             "draft": p["isDraft"],
             "labels": sorted(label["name"] for label in p["labels"]),
             "mergeable": mergeable,
@@ -114,7 +121,8 @@ def diff(old: dict, new: dict) -> list[dict]:
         if before is None:
             changes.append({"type": "pr-open", **pr})
             continue
-        moved = {k: [before.get(k), v] for k, v in pr.items() if before.get(k) != v}
+        # A field absent from an older snapshot is new, not changed.
+        moved = {k: [before[k], v] for k, v in pr.items() if k in before and before[k] != v}
         if moved:
             changes.append({"type": "pr-changed", "number": pr["number"], "url": pr["url"], "changed": moved})
     for number, pr in old.get("prs", {}).items():
@@ -127,24 +135,34 @@ def diff(old: dict, new: dict) -> list[dict]:
     return changes
 
 
+def save(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=1) + "\n")
+    tmp.replace(path)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", help="OWNER/REPO; defaults to the current directory's repository")
     parser.add_argument("--state", default=".factory-manager/poll-state.json")
-    parser.add_argument("--commit", action="store_true", help="record this snapshot as handled")
+    parser.add_argument("--commit", action="store_true", help="record the last printed snapshot as handled")
     args = parser.parse_args()
 
-    repo = args.repo or gh("repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner").strip()
     state = Path(args.state)
+    pending = state.with_suffix(".pending")
+    if args.commit and pending.exists():
+        pending.replace(state)
+        return
+
+    repo = args.repo or gh("repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner").strip()
     old = json.loads(state.read_text()) if state.exists() else {}
     new = snapshot(repo, old)
-    changes = diff(old, new)
-
     if args.commit:
-        state.parent.mkdir(parents=True, exist_ok=True)
-        tmp = state.with_suffix(".tmp")
-        tmp.write_text(json.dumps(new, indent=1) + "\n")
-        tmp.replace(state)
+        save(state, new)
+        return
+    save(pending, new)
+    changes = diff(old, new)
     if changes:
         print(json.dumps({"repo": repo, "first_run": not old, "changes": changes}, indent=1))
     else:

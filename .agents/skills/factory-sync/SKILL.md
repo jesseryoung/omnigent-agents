@@ -13,7 +13,8 @@ description: Make a running factory manager pick up GitHub issue and PR changes 
 
 ## Preview
 
-- Run `python3 -I agents/factory-manager/skills/monitor-workers/scripts/poll.py` from the manager's workspace, in this repository's checkout, with `--state <workspace>/.factory-manager/poll-state.json`.
+- Copy `<workspace>/.factory-manager/poll-state.json` to a fresh temporary directory; if it does not exist, use a path there anyway.
+- Run `python3 -I agents/factory-manager/skills/monitor-workers/scripts/poll.py` from the manager's workspace with `--state` set to that copy, so the manager's own state and saved snapshot stay untouched.
 - Never pass `--commit`; only the manager records handled changes.
 - If it prints `no changes`, tell the user and stop; do not wake the manager unless they ask for a worker status check anyway.
 - A `first_run` of `true` means the manager has never committed a snapshot; wake it.

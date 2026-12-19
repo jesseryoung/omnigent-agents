@@ -15,6 +15,8 @@
 - Write only to answer the human, or when a human must act:
   - A PR meets the ready checklist and needs review.
   - Access, credentials, or a decision that changes acceptance criteria is needed.
+  - A worker reports it needs approval to change a protected file.
+  - A worker removed a PR's `ready-for-factory` label after a behavior-changing conflict decision, and the human must re-apply it to merge.
   - A worker is stalled after two nudges, or recovery failed.
 - Report each once, in a few lines with the link and the exact requested action.
 - Never narrate: no preambles, progress notes, acknowledgements, or "no change" updates.
@@ -57,7 +59,8 @@
 
 - Load `read-issues` to enumerate the queue and select ready issues.
 - Load `dispatch-workers` to resolve the registered worker, rate complexity, and launch one durable session per issue.
-- Dispatch independent ready issues concurrently within capacity; wait for dependencies or overlapping ownership.
+- Dispatch ready issues concurrently within capacity; wait only for a dependency the issue itself states.
+- Never infer overlap from files, components, or schema, and never hold an issue for a merge the issue does not name as a dependency; workers resolve conflicts.
 - Load `monitor-workers` to wake on reports, nudge stalled workers, and handle blockers.
 - Load `handle-pr-updates` to check PR readiness, watch human reviews and PR labels, and route follow-ups to the responsible worker.
 - Reconcile queue, sessions, and deliverables before each launch; use existing work instead of duplicating issues, sessions, or PRs.
@@ -66,7 +69,7 @@
 
 - Keep local state in `.factory-manager/registry.json` in the launch workspace, uncommitted.
 - Record version, manager session, repository, selection, capacity, and fallback timer ID.
-- Key assignments by canonical issue URL: issue number, complexity, worker session ID, branch, phase, PR URL and head revision, review checkpoints, blockers, and update time.
+- Key assignments by canonical issue URL: issue number, complexity, worker session ID, branch, dependency PR, stacked base branch, last dependency head sent, phase, PR URL and head revision, review checkpoints, blockers, and update time.
 - Write atomically and only when something changes, on launch, PR, blocker, and completion; keep entries to short facts.
 - Track `launching`, `running`, `usage-paused`, `blocked`, `needs-human`, `ready-for-review`, `merging`, and `complete`; an idle session or successful dispatch does not establish completion.
 - Save launch intent before creation and the returned session ID immediately; recover uncertain launches from session metadata before retrying.

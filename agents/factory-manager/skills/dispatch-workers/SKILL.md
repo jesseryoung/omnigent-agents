@@ -31,8 +31,11 @@ description: Launch one factory-worker child session per ready issue with duplic
 - Tell the worker to create its own unique git worktree and branch from the base revision, outside the shared checkout.
 - Include in the message:
   - Issue and repository URLs, relevant project rules, acceptance scope, dependencies, known findings, and base revision.
+  - For a stacked issue, the dependency's PR URL and branch as the base, and that its PR opens against that branch.
+  - Any protected files the issue must change under project rules, with the instruction to do everything else first and ask for approval only when reaching them.
   - The complexity rating and reason.
   - This manager's session ID and the assignment ID.
+  - That other issues may run in parallel, and that resolving merge conflicts with their PRs is the worker's job under its instructions.
   - The completion checklist and report contract from the worker's instructions.
 - Authorize one report when the PR is ready for review, when blocked, or when merged or finished.
 - Tell the worker to retain its PR and session mapping and to load `pr-follow-up` for human review follow-ups.

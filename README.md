@@ -9,7 +9,7 @@ Reusable agents for [Omnigent](https://github.com/omnigent-ai/omnigent), from ro
 | [factory-worker](agents/factory-worker/AGENTS.md) | Implement one issue through Claude coding, independent Codex review, and project-required validation. |
 
 - Start `idea` in the target repository; explore features, request mocks, and publish selected issues.
-- Review created issues and add `ready-for-factory` to start implementation. Submit PR reviews for fixes, then add `ready-for-factory` to the PR when you want its worker to resolve conflicts and merge. Agents do not apply this label.
+- Review created issues and add `ready-for-factory` to start implementation. Submit PR reviews for fixes, then add `ready-for-factory` to the PR when you want its worker to resolve conflicts and merge. Agents do not apply this label. A worker removes a PR's label only after recording a behavior-changing merge-conflict decision on the PR, and waits for you to re-apply it.
 - Start `factory-manager` in the target repository. It reads that repository's `ready-for-factory` issues and starts isolated worker sessions as its children; no GitHub Projects board or Omnigent project is needed.
 - No agent pins a model: each chooses models per task from the server's list, using Claude (Sonnet 5.5, medium effort by default) for coding and Codex for review.
 - Start `factory-worker` directly for a single issue or feature request.

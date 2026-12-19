@@ -33,7 +33,10 @@
 
 - Ask whether the same result could be shorter, plainer, or reuse something that already exists.
 - Flag duplicated logic, needless indirection, unclear names, tangled control flow, dead code, leftover debugging, and commented-out code.
-- Comments belong only where the reason is not obvious from the code.
+- Check every comment added or changed in the diff; comments belong only where the reason is not obvious from the code.
+- Flag comments that restate what the code does, narrate the change or its history, are vague or rambling, or are stale against the code beside them.
+- A good comment is short, direct, and says why: the intent, constraint, or non-obvious tradeoff.
+- The fix is to delete the comment or cut it to one direct line; prefer clearer code to a comment that explains unclear code.
 - Block when complexity makes the change materially harder to read; name the simpler form.
 - Leave matters of taste non-blocking.
 

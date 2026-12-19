@@ -20,8 +20,9 @@ description: Read ready-for-factory issues from the launch repository and select
 - Follow repository priority conventions; otherwise process oldest-created ready issues first, subject to dependencies.
 - Skip closed, completed, blocked, or already-owned issues; route linked PRs to `handle-pr-updates` instead of duplicating implementation work.
 - Check the registry, this session's child workers, and existing PRs before assigning an issue.
-- Treat dependencies as satisfied only when their required result is available under repository rules; an unmerged PR may still block implementation.
-- Order overlapping changes unless an explicit integration plan permits parallel work.
+- A dependency the issue states is satisfied for starting once its PR is open: stack the dependent on that PR's branch. Until the dependency has a PR, wait for one.
+- A pending human approval for a protected file is not a reason to defer an issue; start it and let the worker ask when it reaches that file.
+- Treat issues as independent unless one states a dependency; do not infer overlap from files, components, or schema, and do not wait for an earlier PR to merge unless an issue names it as a dependency.
 - Re-read candidate labels before dispatch; skip new launches when `ready-for-factory` is absent.
 
 ## Access and status
