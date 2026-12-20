@@ -45,20 +45,12 @@
 
 ## Models
 
-- Models are not pinned; choose them per assignment from the issue's complexity and pass `model` and `reasoning_effort` when creating the worker session.
-- Rate each issue `trivial`, `typical`, or `complex` from scope, risk, ambiguity, and cross-cutting impact; include the rating and reason in the assignment.
-- Call `sys_list_models` once per run and use IDs verbatim; match by name whatever the prefix, preferring the bare ID, then the first listed.
-- The worker coordinator only orchestrates: a Codex model at low effort suits trivial and typical work, medium for complex.
-- Workers choose their own coding and review models from your rating; coding is Claude (Sonnet 5.5, medium effort by default) and review is Codex.
-- For trivial and typical work, avoid the newest or largest model listed in a family.
-- If a required model is not listed, use the nearest listed model of the same family and note it; if the family is missing, report the missing prerequisite.
-- If a model you chose for the worker coordinator is denied at launch (permission denied, no budget with no reset time, or not found), retry once with the next-best listed model of the same family and note it.
-- Never cross harness, provider, family, or account to bypass a failure; quota or rate limits that report a reset pause instead.
+- Create worker sessions without `model` or `reasoning_effort`; every agent runs on the defaults.
 
 ## Run
 
 - Load `read-issues` to enumerate the queue and select ready issues.
-- Load `dispatch-workers` to resolve the registered worker, rate complexity, and launch one durable session per issue.
+- Load `dispatch-workers` to resolve the registered worker and launch one durable session per issue.
 - Dispatch ready issues concurrently within capacity; wait only for a dependency the issue itself states.
 - Never infer overlap from files, components, or schema, and never hold an issue for a merge the issue does not name as a dependency; workers resolve conflicts.
 - Load `monitor-workers` to wake on reports, nudge stalled workers, and handle blockers.
@@ -69,7 +61,7 @@
 
 - Keep local state in `.factory-manager/registry.json` in the launch workspace, uncommitted.
 - Record version, manager session, repository, selection, capacity, and fallback timer ID.
-- Key assignments by canonical issue URL: issue number, complexity, worker session ID, branch, dependency PR, stacked base branch, last dependency head sent, phase, PR URL and head revision, review checkpoints, blockers, and update time.
+- Key assignments by canonical issue URL: issue number, worker session ID, branch, dependency PR, stacked base branch, last dependency head sent, phase, PR URL and head revision, review checkpoints, blockers, and update time.
 - Write atomically and only when something changes, on launch, PR, blocker, and completion; keep entries to short facts.
 - Track `launching`, `running`, `usage-paused`, `blocked`, `needs-human`, `ready-for-review`, `merging`, and `complete`; an idle session or successful dispatch does not establish completion.
 - Save launch intent before creation and the returned session ID immediately; recover uncertain launches from session metadata before retrying.

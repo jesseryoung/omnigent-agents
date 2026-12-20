@@ -30,7 +30,6 @@
 - A protected file that needs human approval never delays an issue: the worker starts, does the rest, and asks when it reaches the file. A pending approval does not block Complete when the acceptance criteria are met without it.
 - Workers resolve merge conflicts with other PRs. A resolution that changes behavior is recorded in a PR comment, and the worker removes the PR's label until the human re-applies it to approve the merge.
 - Each worker creates its own git worktree and branch; default concurrency is two active workers unless you specify another limit.
-- The manager rates each issue `trivial`, `typical`, or `complex` and chooses the worker coordinator's model and effort from that rating.
 - The manager resolves the registered `factory-worker` by agent ID; it does not package, copy, or re-upload that worker.
 - It orchestrates from worker reports, session status, and PR state without reading transcripts or re-verifying work, and nudges stalled workers.
 - It asks you to act only for access or credentials, decisions that change acceptance criteria, a PR that meets the ready checklist, or a worker still stalled after two nudges.
@@ -41,12 +40,8 @@
 
 ## Models
 
-- No agent pins a model or reasoning effort; harnesses are pinned. Models are chosen per task from the task's complexity.
-- Coding uses a Claude model, Sonnet 5.5 at medium effort by default; review uses a Codex model. Effort rises for complex or high-risk work and falls for trivial work.
-- Agents read `sys_list_models` and use IDs verbatim, matching by name whatever the prefix; servers differ in prefixes such as `system.ai.` or `ai_devtools_prod.default.`.
-- For trivial and typical work the newest or largest listed model is avoided.
-- If a model an agent chose is denied at launch, it retries once with the next-best listed model of the same family and says so in its report.
-- Agents never cross harness, provider, family, or account to bypass a failure; quota or rate limits with a reset time pause instead.
+- No agent pins or selects a model or reasoning effort; harnesses are pinned and every session uses the defaults.
+- Agents never cross harness, provider, or account to bypass a failure; quota or rate limits with a reset time pause instead.
 
 ## Monitoring lifetime
 
@@ -64,7 +59,6 @@
 
 - Usage exhaustion pauses affected assignments and new dispatches requiring that provider; preserve sessions, branches, reviews, and merge requests.
 - Resume the same sessions after the reported reset or recovery signal. Use one reset-aware wake rather than repeated retries; unknown reset timing stays pending until recovery or explicit resume.
-- A model denied at launch is not a usage limit: the agent steps down once within its family, as described under Models.
 - Never skip independent review of a new revision.
 - Automatic recovery depends on available runtime wake support; a coordinator that cannot run cannot schedule its own recovery.
 
@@ -85,9 +79,9 @@
 - Install all three agents for the complete flow; installing only the manager does not install its separately registered worker dependency.
 - Bundled children are declared in `tools.agents` and need no separate registration. The manager uses supported session creation for the installed worker instead.
 - The manager enables top-level `spawn: true` for `sys_session_create`; named bundled workers use `tools.agents` without that broader grant.
-- Configure provider credentials and all listed harnesses on the execution hosts; models are chosen at run time from what the server lists, so Sonnet 5.5 and a Codex model must be available to the account.
+- Configure provider credentials and all listed harnesses on the execution hosts; each harness must have a default model that the account can use.
 - Use authenticated GitHub tools or `gh` with access to repository issues, PRs, and required workflow operations. GitHub Projects permissions are unnecessary.
-- Omnigent must expose agent discovery, child session creation and messaging, `sys_list_models`, and timers for the manager.
+- Omnigent must expose agent discovery, child session creation and messaging, and timers for the manager.
 - Missing authentication or disabled session messaging is a concrete blocker; do not bypass access controls or switch harnesses or vendors.
 - Mock rendering tools, platform skills, and application credentials come from the host or target project, not these bundles.
 - Filesystem/network access uses the runner environment without an added inner OS sandbox; role boundaries are instructions rather than filesystem enforcement.
@@ -99,10 +93,8 @@ Checked on 2026-12-10 against omnigent 0.25.0.dev0 (`isaac omni`) on one Databri
 - **Static checks:** every `config.yaml` has its instructions file, no model or effort pins, and resolvable bundled children; every skill name matches its directory. The `idea` and `factory-worker` bundles were accepted by the server on upload. The `factory-manager` bundle has not been uploaded or launched since these changes. The 0.24.0 parser and validator were not rerun.
 - **Runtime, tested with throwaway local-repo assignments (no GitHub):**
   - Launching `factory-worker` as a child by uploaded config and by agent ID, with the unpinned configs.
-  - Run-time model selection: the worker listed models, passed prefixed IDs, and scaled effort with the complexity rating.
   - Worker-created worktrees, one commit per issue, passing tests, and independent Codex review of the exact revision.
   - A final report sent to the parent with `sys_session_message`, and a child blocked by a model the server rejected stopping and reporting it.
-  - A review model denied with 403 and no budget stepping down once within its family, with the denial recorded.
   - Wake notices reaching an idle parent without polling.
 - **Observed behaviour that shapes the design:**
   - The runtime result for a child is its first turn only, often just opening narration, and later turns post no result.

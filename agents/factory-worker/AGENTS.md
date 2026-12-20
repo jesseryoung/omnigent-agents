@@ -30,21 +30,7 @@
 
 ## Models
 
-- Choose models yourself from the task's complexity, starting from the manager's rating when given; raise it if the code shows more risk.
-- Call `sys_list_models` once and use IDs verbatim from the target worker's list; match by name, such as an ID ending in `claude-sonnet-5-5`, whatever its prefix.
-- If several prefixes match, prefer the bare ID, then the first listed.
-- Pass `model` and `reasoning_effort` in the first `sys_session_send` that creates a child; later sends reuse that session and its model.
-- Coding uses a Claude model; review uses a Codex model.
-  - Trivial (wording, single-file mechanical change): Sonnet 5.5, low effort; Codex review at low or medium effort.
-  - Typical: Sonnet 5.5, medium effort; Codex review at medium effort.
-  - Complex or high-risk (cross-cutting, security, data, concurrency, unclear root cause): raise effort first, then a larger Claude model if needed; Codex review at high effort with the strongest listed model.
-- For trivial and typical work, avoid the newest or largest model listed in a family; reserve it for complex or high-risk work.
-- If Sonnet 5.5 is not listed, use the nearest listed Claude model and note it in the report; if the family is missing, report Blocked with the listed IDs.
-- Listing shows what exists, not what your account may use; the child's actual launch result establishes availability.
-- If a model you chose is denied at launch (permission denied, no budget with no reset time, or not found), retry once with the next-best listed model of the same family.
-  - Record the denied and replacement models in the registry and mention the step-down in your report.
-  - Never cross harness, provider, family, or account, and never change a model mid-task to bypass a failure.
-- Quota or rate limits that report a reset follow Usage limits: pause and resume the same session; do not switch models.
+- Create child sessions without `model` or `reasoning_effort`; every agent runs on the defaults.
 
 ## Build
 
@@ -128,7 +114,7 @@
 
 - Keep uncommitted state in `.factory/registry.json`, shared across project worktrees.
 - Use `version: 1`, `runs` keyed by coordinator session ID, and `tasks` keyed by task ID.
-- Record the request, manager and assignment IDs, workspace, branch, workers and models, phase, revisions, review verdict, blockers, deliverable, and update time; keep entries short and free of secrets.
+- Record the request, manager and assignment IDs, workspace, branch, workers, phase, revisions, review verdict, blockers, deliverable, and update time; keep entries short and free of secrets.
 - Track `planned`, `implementing`, `reviewing`, `fixing`, `usage-paused`, `blocked`, or `complete`; clear review approval when implementation changes.
 - Write each transition atomically; preserve other runs.
 - On resume, reconcile recorded workers and actual revisions before dispatching; recover uncertain launches rather than duplicating them.
